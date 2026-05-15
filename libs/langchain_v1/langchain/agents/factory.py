@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import functools
 import itertools
 from dataclasses import dataclass, field, fields
@@ -1187,10 +1188,19 @@ def create_agent(
 
             if unknown_tool_names:
                 available_tool_names = sorted(available_tools_by_name.keys())
+                
+                # Logic to find suggestions for the first unknown tool
+                suggestions = ""
+                first_unknown = unknown_tool_names[0]
+                matches = difflib.get_close_matches(first_unknown, available_tool_names, n=1)
+                if matches:
+                    suggestions = f"\n\nDid you mean '{matches[0]}'?"
+
                 msg = DYNAMIC_TOOL_ERROR_TEMPLATE.format(
                     unknown_tool_names=unknown_tool_names,
                     available_tool_names=available_tool_names,
-                )
+                ) + suggestions
+                
                 raise ValueError(msg)
 
         # Normalize raw schemas to AutoStrategy
